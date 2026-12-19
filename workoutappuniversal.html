@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Workouts</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#1a1613;color:#e8dcc8;min-height:100vh;display:flex;flex-direction:column}
+body.out #mainScreen,body.out .sched-toggle{display:none}
+body:not(.out) #authScreen{display:none}
+.header{background:#2d261f;padding:25px 20px;text-align:center;border-bottom:1px solid #3d342b;position:relative}
+.header h1{color:#BD9891;letter-spacing:-1.5px;font-size:28px;font-weight:800}
+.sync-status{font-size:10px;opacity:.5;margin-top:5px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.sched-toggle{position:absolute;right:20px;top:30px;cursor:pointer;opacity:.7}
+.container{flex:1;max-width:800px;margin:0 auto;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.workout-card{background:#2d261f;border-radius:32px;padding:40px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);width:100%;max-width:450px;border:1px solid #3d342b}
+.day-label{font-size:13px;color:#a89579;text-transform:uppercase;letter-spacing:3px;margin-bottom:10px}
+.workout-type{font-size:44px;font-weight:900;color:#BD9891;margin-bottom:25px;line-height:1.1}
+.custom-select{background:#1a1613;color:#BD9891;border:1px solid #4a4136;padding:12px;border-radius:14px;font-size:14px;width:85%;margin-bottom:25px;text-align:center;font-weight:600;outline:none;appearance:none}
+.big-button{background:linear-gradient(135deg,#BD9891 0%,#a68680 100%);color:#fff;border:none;padding:22px;font-size:19px;font-weight:800;border-radius:20px;cursor:pointer;width:100%;margin-bottom:15px}
+.secondary-button{background:#3d342b;border:1px solid #4a4136;padding:16px;border-radius:18px;width:100%;cursor:pointer;color:#e8dcc8;font-weight:700;font-size:14px}
+.x{background:none;border:none;color:#a89579;font-size:28px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:1000;padding:20px;align-items:center;justify-content:center}
+.modal.active{display:flex}
+.modal-content{background:#2d261f;border-radius:32px;width:100%;max-width:750px;height:90vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid #4a4136}
+.modal-header{padding:20px 25px;border-bottom:1px solid #3d342b;display:flex;justify-content:space-between;align-items:center}
+.modal-header h2{color:#BD9891}
+.modal-body{padding:0;overflow-y:auto;flex:1}
+.sched-list{padding:20px}
+.sched-item{display:flex;justify-content:space-between;align-items:center;padding:15px;border-bottom:1px solid #3d342b}
+.sched-day{font-weight:800;color:#a89579}
+.sched-val{color:#BD9891;font-weight:600}
+.is-today{background:rgba(189,152,145,.1);border-radius:12px}
+.add-panel{background:#1a1613;margin:20px;padding:22px;border-radius:24px;border:1px solid #3d342b}
+.form-input{background:#2d261f;border:1px solid #4a4136;color:#fff;padding:14px;border-radius:14px;font-size:15px;outline:none;margin-bottom:12px}
+.filter-section{background:#2d261f;padding:15px 20px;border-bottom:1px solid #3d342b;position:sticky;top:0;z-index:5}
+.search-box{background:#1a1613;border:1px solid #4a4136;color:#fff;padding:12px;border-radius:12px;width:100%;font-size:14px;margin-bottom:12px;outline:none}
+.filter-label{font-size:10px;color:#a89579;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:7px}
+.chip-container{display:flex;gap:8px;overflow-x:auto;padding-bottom:5px;scrollbar-width:none}
+.chip-container::-webkit-scrollbar{display:none}
+.chip{padding:8px 16px;border-radius:20px;background:#3d342b;color:#a89579;border:1px solid #4a4136;font-size:11px;white-space:nowrap;cursor:pointer;font-weight:600}
+.chip.active{background:#BD9891;color:#fff;border-color:#BD9891}
+.filter-group{margin-bottom:12px}
+.filter-group:last-child{margin-bottom:0}
+.video-item{display:flex;gap:15px;padding:20px;border-bottom:1px solid #3d342b}
+.thumb-box{width:110px;height:62px;flex-shrink:0;border-radius:10px;overflow:hidden;background:#1a1613}
+.thumb-img{width:100%;height:100%;object-fit:cover}
+.video-title{font-size:14px;font-weight:600;color:#e8dcc8;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.video-meta{font-size:11px;color:#BD9891;margin-bottom:8px;font-weight:700}
+.video-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-sm{padding:6px 12px;border-radius:8px;font-size:11px;border:none;cursor:pointer;font-weight:700}
+.del{background:#3d342b;color:#ff8080}
+.inline-select{background:#1a1613;color:#a89579;border:1px solid #4a4136;padding:6px;border-radius:8px;font-size:11px}
+.log-filters{display:flex;gap:10px;padding:15px 20px;border-bottom:1px solid #3d342b;position:sticky;top:0;background:#2d261f;z-index:5}
+.log-filters select{flex:1;background:#1a1613;color:#BD9891;border:1px solid #4a4136;padding:12px;border-radius:12px;font-size:14px;font-weight:600;outline:none}
+.log-summary{padding:15px 20px;font-size:12px;color:#a89579;text-transform:uppercase;letter-spacing:1.5px;font-weight:700}
+.log-day{padding:14px 20px;border-top:1px solid #3d342b}
+.log-date{font-weight:800;color:#e8dcc8;font-size:14px;margin-bottom:6px}
+.log-entry{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px;color:#BD9891}
+.log-entry small{color:#a89579;margin-left:8px}
+.empty{padding:40px;text-align:center;opacity:.4}
+.auth-msg{font-size:12px;color:#a89579;min-height:18px;margin-bottom:12px}
+.link{background:none;border:none;color:#a89579;font-size:13px;font-weight:600;cursor:pointer;margin-top:5px}
+.account{padding:0 20px 20px;display:flex;flex-direction:column;gap:10px}
+.account label{cursor:pointer;text-align:center}
+</style>
+</head>
+<body class="out">
+
+<div class="header">
+  <h1 id="title">Workouts</h1>
+  <div class="sync-status" id="syncStatus">CONNECTED</div>
+  <div class="sched-toggle" onclick="toggleModal('schedModal')">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#BD9891" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+  </div>
+</div>
+
+<div id="authScreen" class="container">
+  <div class="workout-card">
+    <div class="day-label">Welcome</div>
+    <input type="text" id="authName" class="form-input" placeholder="Your name" style="display:none;width:100%">
+    <input type="email" id="authEmail" class="form-input" placeholder="Email" autocomplete="email" style="width:100%">
+    <input type="password" id="authPw" class="form-input" placeholder="Password" autocomplete="current-password" style="width:100%" onkeydown="if(event.key==='Enter')authSubmit()">
+    <div class="auth-msg" id="authMsg"></div>
+    <button class="big-button" id="authBtn" onclick="authSubmit()">Sign In</button>
+    <button class="link" id="authToggle" onclick="authMode()">New here? Create account</button>
+  </div>
+</div>
+
+<div id="mainScreen" class="container">
+  <div class="workout-card">
+    <div class="day-label" id="dayLabel">Today</div>
+    <div class="workout-type" id="workoutType">Yoga</div>
+    <select class="custom-select" id="categoryOverride" onchange="updateMain()" style="margin-bottom:12px"></select>
+    <select class="custom-select" id="timeOverride">
+      <option value="any">Any length</option>
+      <option value="0-20">Under 20 min</option>
+      <option value="20-30">20–30 min</option>
+      <option value="30-40">30–40 min</option>
+      <option value="40-9999">40+ min</option>
+    </select>
+    <button class="big-button" onclick="getRandomVideo()">Start Session</button>
+    <button class="secondary-button" style="margin-bottom:15px" onclick="toggleModal('manageModal')">Open Library</button>
+    <div style="display:flex;gap:10px">
+      <button class="secondary-button" style="flex:1;padding:12px;font-size:13px" onclick="logWorkout(this)">✓ Log Workout</button>
+      <button class="secondary-button" style="flex:1;padding:12px;font-size:13px" onclick="openLog()">Workout Log</button>
+    </div>
+    <div id="videoCount" style="font-size:11px;margin-top:20px;opacity:.4;letter-spacing:1px">0 SESSIONS</div>
+  </div>
+</div>
+
+<div class="modal" id="schedModal">
+  <div class="modal-content" style="height:auto;max-height:90vh;overflow-y:auto">
+    <div class="modal-header"><h2>Weekly Schedule</h2><button class="x" onclick="toggleModal('schedModal')">×</button></div>
+    <div class="sched-list" id="schedDisplay"></div>
+    <div class="account">
+      <button class="secondary-button" onclick="openCats()">Edit Categories</button>
+      <label class="secondary-button">Import old library.json / log.json
+        <input type="file" accept=".json" multiple hidden onchange="importFiles(this)">
+      </label>
+      <button class="secondary-button" onclick="signOut()">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="catModal">
+  <div class="modal-content" style="height:auto;max-height:90vh">
+    <div class="modal-header"><h2>Categories</h2><button class="x" onclick="toggleModal('catModal')">×</button></div>
+    <div class="modal-body">
+      <div class="log-summary" id="catCount"></div>
+      <div id="catList" style="padding:0 20px"></div>
+      <div class="add-panel">
+        <input type="text" id="newCatName" class="form-input" maxlength="30" placeholder="New category..." style="width:100%" onkeydown="if(event.key==='Enter')addCat()">
+        <button class="big-button" style="margin:0;padding:12px;font-size:15px" onclick="addCat()">Add Category</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="manageModal">
+  <div class="modal-content">
+    <div class="modal-header"><h2>Library</h2><button class="x" onclick="toggleModal('manageModal')">×</button></div>
+    <div class="modal-body">
+      <div class="add-panel">
+        <div style="display:flex;gap:10px;margin-bottom:10px">
+          <select id="newCat" class="form-input" style="flex:1.5;margin:0"></select>
+          <input type="number" id="newDur" class="form-input" placeholder="Min" style="flex:.7;margin:0">
+        </div>
+        <input type="url" id="newUrl" class="form-input" placeholder="YouTube Link..." style="width:100%">
+        <button class="big-button" style="margin:0;padding:12px;font-size:15px" onclick="addVideo()">Add Video</button>
+      </div>
+      <div class="filter-section">
+        <input type="text" id="searchBox" class="search-box" placeholder="Search titles..." oninput="renderList()">
+        <div class="filter-group"><div class="filter-label">Duration</div><div class="chip-container" id="timeFilters"></div></div>
+        <div class="filter-group"><div class="filter-label">Channel</div><div class="chip-container" id="channelFilters"></div></div>
+      </div>
+      <div class="chip-container" id="catTabs" style="padding:15px 20px 5px"></div>
+      <div id="vList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="logModal">
+  <div class="modal-content">
+    <div class="modal-header"><h2>Workout Log</h2><button class="x" onclick="toggleModal('logModal')">×</button></div>
+    <div class="modal-body">
+      <div class="log-filters"><select id="logYear" onchange="renderLog()"></select><select id="logMonth" onchange="renderLog()"></select></div>
+      <div class="log-summary" id="logSummary"></div>
+      <div id="logList"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ---- Paste your Supabase project values here (the anon key is safe to be public) ----
+const SB_URL = 'https://cebzlipntimdfgwlwsbp.supabase.co';
+const SB_KEY = 'sb_publishable_u2YDFAZ10C2cjBQaxaRiqw_k-8pgCBs';
+
+const sb = supabase.createClient(SB_URL, SB_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chip = (t, a, f) => `<div class="chip ${a ? 'active' : ''}" onclick="${f}">${t}</div>`;
+
+const DEF_CATS = ['Full Body','Yoga','Power Yoga','Mat','Stretching','Cardio','Shorts','Mat Shorts','Yoga Shorts','Power Yoga Shorts'];
+const DEF_SCHED = ['Stretching','Full Body','Yoga','Full Body','Full Body','Mat','Power Yoga'];
+const MAX_CATS = 10;
+let CATEGORIES = [...DEF_CATS], SCHEDULE = [...DEF_SCHED];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DURS = [['all','All'],['0-15','≤15m'],['15-25','15–25m'],['25-38','25–38m'],['38-45','38–45m'],['45-60','45–60m'],['60-999','60m+']];
+
+let uid = null, videos = [], logs = [], chans = [], offline = false;
+let currentTab = 'Full Body', durFilter = 'all', channelFilter = 'all';
+
+// ---------- Auth ----------
+let signup = false;
+function authMode() {
+  signup = !signup;
+  $('authName').style.display = signup ? '' : 'none';
+  $('authBtn').innerText = signup ? 'Create Account' : 'Sign In';
+  $('authToggle').innerText = signup ? 'Have an account? Sign in' : 'New here? Create account';
+  $('authMsg').innerText = '';
+}
+async function authSubmit() {
+  const email = $('authEmail').value.trim(), password = $('authPw').value;
+  if (!email || !password) return $('authMsg').innerText = 'Enter your email and password.';
+  $('authMsg').innerText = '…';
+  const { data, error } = signup
+    ? await sb.auth.signUp({ email, password, options: { data: { name: $('authName').value.trim() } } })
+    : await sb.auth.signInWithPassword({ email, password });
+  if (error) return $('authMsg').innerText = error.message;
+  $('authMsg').innerText = signup && !data.session ? 'Check your email to confirm, then sign in.' : '';
+}
+async function signOut() { toggleModal('schedModal'); await sb.auth.signOut(); }
+
+sb.auth.onAuthStateChange((ev, s) => {
+  if (s && s.user) {
+    if (s.user.id !== uid) { uid = s.user.id; setTimeout(() => start(s.user), 0); }
+  } else {
+    uid = null; videos = []; logs = [];
+    document.body.classList.add('out');
+    $('title').innerText = 'Workouts';
+  }
+});
+
+async function start(user) {
+  const name = user.user_metadata && user.user_metadata.name;
+  $('title').innerText = name ? `${name}'s Workouts` : 'My Workouts';
+  document.body.classList.remove('out');
+  offline = false;
+  let st;
+  [videos, logs, st] = await Promise.all([loadKey('lib'), loadKey('log'), loadKey('settings')]);
+  setStatus(offline ? 'OFFLINE' : 'CONNECTED');
+  applySettings(st);
+}
+function applySettings(st) {
+  CATEGORIES = st && Array.isArray(st.categories) && st.categories.length ? st.categories.slice(0, MAX_CATS) : [...DEF_CATS];
+  SCHEDULE = st && Array.isArray(st.schedule) && st.schedule.length === 7 ? st.schedule : [...DEF_SCHED];
+  SCHEDULE = SCHEDULE.map(c => CATEGORIES.includes(c) ? c : CATEGORIES[0]);
+  if (!CATEGORIES.includes(currentTab)) currentTab = CATEGORIES[0];
+  fillCats(); updateMain(); renderSchedule(); renderAll();
+}
+const saveSettings = () => save('settings', { categories: CATEGORIES, schedule: SCHEDULE });
+
+// ---------- Data (one row per user per key) ----------
+const setStatus = t => $('syncStatus').innerText = t;
+const ck = key => `cache_${uid}_${key}`;
+
+async function loadKey(key) {
+  try {
+    const { data, error } = await sb.from('user_data').select('data').eq('key', key).maybeSingle();
+    if (error) throw error;
+    const v = data ? data.data : [];
+    localStorage.setItem(ck(key), JSON.stringify(v));
+    return v;
+  } catch (e) {
+    console.error('Load failed:', key, e);
+    offline = true;
+    return JSON.parse(localStorage.getItem(ck(key)) || '[]');
+  }
+}
+async function save(key, val) {
+  localStorage.setItem(ck(key), JSON.stringify(val));
+  setStatus('SAVING…');
+  const { error } = await sb.from('user_data').upsert({ user_id: uid, key, data: val, updated_at: new Date().toISOString() });
+  if (error) console.error('Save failed:', key, error);
+  setStatus(error ? 'OFFLINE' : 'CONNECTED');
+}
+const saveLibrary = () => save('lib', videos);
+const saveLog = () => save('log', logs);
+
+async function importFiles(inp) {
+  for (const f of inp.files) {
+    try {
+      const arr = JSON.parse(await f.text());
+      if (!Array.isArray(arr) || !arr.length) continue;
+      const target = arr[0].url ? videos : logs, ids = new Set(target.map(x => x.id));
+      arr.forEach(x => ids.has(x.id) || target.push(x));
+    } catch (e) { alert('Could not read ' + f.name); }
+  }
+  inp.value = '';
+  await Promise.all([saveLibrary(), saveLog()]);
+  renderAll();
+  alert('Import finished.');
+}
+
+// ---------- Library ----------
+function extractYouTubeId(url) {
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes('youtu.be')) return u.pathname.slice(1);
+    if (u.searchParams.get('v')) return u.searchParams.get('v');
+    if (u.pathname.includes('/shorts/')) return u.pathname.split('/shorts/')[1].split('/')[0];
+    return null;
+  } catch { return null; }
+}
+
+async function addVideo() {
+  const urlInput = $('newUrl'), rawUrl = urlInput.value.trim();
+  if (!rawUrl) return alert('Please paste a YouTube link.');
+  const videoId = extractYouTubeId(rawUrl);
+  if (!videoId) return alert('Invalid YouTube link.');
+  const cleanUrl = `https://www.youtube.com/watch?v=${videoId}`;
+  if (videos.some(v => (v.videoId || extractYouTubeId(v.url)) === videoId)) return alert('This video already exists!');
+
+  let title = 'Workout', thumb = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`, channel = 'Unknown Channel';
+  try {
+    const meta = await (await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(cleanUrl)}&format=json`)).json();
+    title = meta.title || title; thumb = meta.thumbnail_url || thumb; channel = meta.author_name || channel;
+  } catch (e) {}
+
+  videos.push({
+    id: Date.now().toString(), videoId, category: $('newCat').value, title, thumb, channel,
+    duration: parseInt($('newDur').value) || 0, url: cleanUrl, lastPlayed: 0
+  });
+  await saveLibrary();
+  urlInput.value = '';
+  renderAll();
+}
+
+function renderChannelFilters() {
+  chans = [...new Set(videos.map(v => v.channel || 'Unknown Channel'))].sort();
+  $('channelFilters').innerHTML = chip('All', channelFilter === 'all', 'setChannelFilter(-1,this)') +
+    chans.map((c, i) => chip(esc(c), channelFilter === c, `setChannelFilter(${i},this)`)).join('');
+}
+
+function renderAll() {
+  $('videoCount').innerText = `${videos.length} SESSIONS`;
+  $('catTabs').innerHTML = CATEGORIES.map((c, i) => chip(esc(c), c === currentTab, `setTab(${i})`)).join('');
+  renderChannelFilters();
+  renderList();
+}
+
+function renderList() {
+  const q = $('searchBox').value.toLowerCase();
+  const [min, max] = durFilter === 'all' ? [0, 9999] : durFilter.split('-').map(Number);
+  const list = videos.filter(v => {
+    const d = v.duration || 0;
+    return v.category === currentTab && d >= min && d <= max && v.title.toLowerCase().includes(q) &&
+      (channelFilter === 'all' || (v.channel || 'Unknown Channel') === channelFilter);
+  });
+  $('vList').innerHTML = list.map(v => `
+    <div class="video-item">
+      <div class="thumb-box"><img class="thumb-img" src="${esc(v.thumb)}" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${esc(v.videoId || extractYouTubeId(v.url))}/hqdefault.jpg'"></div>
+      <div style="flex:1">
+        <div class="video-title">${esc(v.title)}</div>
+        <div class="video-meta">${esc(v.channel || 'Unknown Channel')} • ${v.duration ? v.duration + 'm' : 'No time set'}</div>
+        <div class="video-actions">
+          <button class="btn-sm" style="background:#BD9891;color:#fff" onclick="playVideo('${v.id}')">Play</button>
+          <select class="inline-select" onchange="updateCat('${v.id}',this.value)">${CATEGORIES.map(c => `<option ${v.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+          <button class="btn-sm del" onclick="deleteVideo('${v.id}')">Del</button>
+        </div>
+      </div>
+    </div>`).join('') || '<div class="empty">No matches found</div>';
+}
+
+function setDurFilter(range, el) {
+  durFilter = range;
+  document.querySelectorAll('#timeFilters .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+function setChannelFilter(i, el) {
+  channelFilter = i < 0 ? 'all' : chans[i];
+  document.querySelectorAll('#channelFilters .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+function setTab(i) { currentTab = CATEGORIES[i]; renderAll(); }
+
+async function updateCat(id, cat) {
+  videos.find(v => v.id === id).category = cat;
+  await saveLibrary(); renderAll();
+}
+async function deleteVideo(id) {
+  if (confirm('Delete?')) { videos = videos.filter(v => v.id !== id); await saveLibrary(); renderAll(); }
+}
+function playVideo(id) {
+  const v = videos.find(v => v.id === id);
+  v.lastPlayed = Date.now();
+  saveLibrary();
+  window.open(v.url, '_blank');
+}
+function getRandomVideo() {
+  const cat = $('workoutType').innerText, t = $('timeOverride').value;
+  const [min, max] = t === 'any' ? [null, null] : t.split('-').map(Number);
+  const possible = videos.filter(v => {
+    if (v.category !== cat) return false;
+    if (min === null) return true;
+    const d = v.duration || 0;
+    return d > 0 && d >= min && d < max;
+  });
+  if (!possible.length) return alert('No sessions found for ' + cat + (min === null ? '' : ' in that time range'));
+  possible.sort((a, b) => (a.lastPlayed || 0) - (b.lastPlayed || 0));
+  playVideo(possible[0].id);
+}
+
+// ---------- Main screen & schedule ----------
+const toggleModal = id => $(id).classList.toggle('active');
+
+function updateMain() {
+  const today = new Date().getDay();
+  $('dayLabel').innerText = DAYS[today];
+  $('workoutType').innerText = $('categoryOverride').value || SCHEDULE[today];
+}
+function renderSchedule() {
+  const today = new Date().getDay();
+  $('schedDisplay').innerHTML = DAYS.map((d, i) => `
+    <div class="sched-item ${i === today ? 'is-today' : ''}"><span class="sched-day">${d}</span>
+      <select class="inline-select" style="font-size:13px;color:#BD9891" onchange="setSched(${i},this.value)">${CATEGORIES.map(c => `<option ${SCHEDULE[i] === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`).join('');
+}
+function setSched(i, v) { SCHEDULE[i] = v; saveSettings(); updateMain(); }
+
+// ---------- Workout log ----------
+async function logWorkout(btn) {
+  logs.push({ id: Date.now().toString(), ts: Date.now(), category: $('workoutType').innerText });
+  const original = btn.innerText;
+  btn.innerText = 'Logged ✓';
+  setTimeout(() => btn.innerText = original, 1500);
+  await saveLog();
+}
+function openLog() {
+  const now = new Date();
+  renderLog(String(now.getFullYear()), String(now.getMonth()));
+  toggleModal('logModal');
+}
+function renderLog(forceYear, forceMonth) {
+  const yearSel = $('logYear'), monthSel = $('logMonth');
+  const selYear = forceYear ?? (yearSel.value || 'all'), selMonth = forceMonth ?? (monthSel.value || 'all');
+  const years = new Set(logs.map(l => new Date(l.ts).getFullYear()));
+  years.add(new Date().getFullYear());
+  yearSel.innerHTML = '<option value="all">All years</option>' + [...years].sort((a, b) => b - a).map(y => `<option value="${y}">${y}</option>`).join('');
+  monthSel.innerHTML = '<option value="all">All months</option>' + MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+  yearSel.value = selYear; monthSel.value = selMonth;
+
+  const filtered = logs.filter(l => {
+    const d = new Date(l.ts);
+    return (selYear === 'all' || d.getFullYear() === Number(selYear)) && (selMonth === 'all' || d.getMonth() === Number(selMonth));
+  }).sort((a, b) => b.ts - a.ts);
+
+  const groups = {};
+  filtered.forEach(l => {
+    const key = new Date(l.ts).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    (groups[key] = groups[key] || []).push(l);
+  });
+  const dayCount = Object.keys(groups).length;
+  $('logSummary').innerText = `${filtered.length} workout${filtered.length === 1 ? '' : 's'} · ${dayCount} day${dayCount === 1 ? '' : 's'}`;
+  $('logList').innerHTML = Object.entries(groups).map(([day, entries]) => `
+    <div class="log-day"><div class="log-date">${day}</div>
+      ${entries.map(l => `<div class="log-entry"><span>${esc(l.category || 'Workout')}<small>${new Date(l.ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</small></span>
+        <button class="btn-sm del" onclick="deleteLog('${l.id}')">Del</button></div>`).join('')}
+    </div>`).join('') || '<div class="empty">No workouts logged</div>';
+}
+async function deleteLog(id) {
+  if (confirm('Delete this entry?')) { logs = logs.filter(l => l.id !== id); await saveLog(); renderLog(); }
+}
+
+// ---------- Init ----------
+function fillCats() {
+  const o = CATEGORIES.map(c => `<option>${esc(c)}</option>`).join(''), sel = $('categoryOverride'), cur = sel.value;
+  sel.innerHTML = '<option value="">Not in the mood...?</option>' + o;
+  sel.value = CATEGORIES.includes(cur) ? cur : '';
+  $('newCat').innerHTML = o;
+}
+
+// ---------- Category editor ----------
+function openCats() { toggleModal('schedModal'); renderCats(); toggleModal('catModal'); }
+function renderCats() {
+  $('catCount').innerText = `${CATEGORIES.length} / ${MAX_CATS} categories`;
+  $('catList').innerHTML = CATEGORIES.map((c, i) => `
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <input class="form-input" style="flex:1;margin:0" maxlength="30" value="${esc(c)}" onchange="renameCat(${i},this)">
+      <button class="btn-sm del" onclick="delCat(${i})">Del</button>
+    </div>`).join('');
+}
+async function catsChanged(touchData) {
+  fillCats(); renderCats(); renderSchedule(); updateMain(); renderAll();
+  await Promise.all([saveSettings(), ...(touchData ? [saveLibrary(), saveLog()] : [])]);
+}
+async function addCat() {
+  const inp = $('newCatName'), n = inp.value.trim();
+  if (!n) return;
+  if (CATEGORIES.length >= MAX_CATS) return alert(`You can have up to ${MAX_CATS} categories.`);
+  if (CATEGORIES.some(c => c.toLowerCase() === n.toLowerCase())) return alert('That category already exists.');
+  CATEGORIES.push(n); inp.value = '';
+  await catsChanged();
+}
+async function renameCat(i, inp) {
+  const n = inp.value.trim(), old = CATEGORIES[i];
+  if (!n || n === old) { inp.value = old; return; }
+  if (CATEGORIES.some((c, j) => j !== i && c.toLowerCase() === n.toLowerCase())) { alert('That category already exists.'); inp.value = old; return; }
+  CATEGORIES[i] = n;
+  videos.forEach(v => { if (v.category === old) v.category = n; });
+  logs.forEach(l => { if (l.category === old) l.category = n; });
+  SCHEDULE = SCHEDULE.map(c => c === old ? n : c);
+  if (currentTab === old) currentTab = n;
+  await catsChanged(true);
+}
+async function delCat(i) {
+  const c = CATEGORIES[i];
+  if (CATEGORIES.length < 2) return alert('Keep at least one category.');
+  const n = videos.filter(v => v.category === c).length;
+  if (n) return alert(`"${c}" has ${n} video${n === 1 ? '' : 's'}. Move ${n === 1 ? 'it' : 'them'} to another category first.`);
+  if (!confirm(`Delete "${c}"?`)) return;
+  CATEGORIES.splice(i, 1);
+  SCHEDULE = SCHEDULE.map(x => x === c ? CATEGORIES[0] : x);
+  if (currentTab === c) currentTab = CATEGORIES[0];
+  await catsChanged();
+}
+
+$('timeFilters').innerHTML = DURS.map(([r, l]) => chip(l, r === 'all', `setDurFilter('${r}',this)`)).join('');
+</script>
+</body>
+</html>
