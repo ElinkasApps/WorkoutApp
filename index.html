@@ -13,13 +13,18 @@
 @media(prefers-color-scheme:dark){:root{--bg:#110f15;--surface:#1b1820;--surface2:#272330;--line:#302b3a;--text:#f2eef6;--muted:#9d96a9;--accent:#e8a094;--accent2:#d4857a;--on:#2b1511;--glow:rgba(232,160,148,.14);--danger:#ff8a80}}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
-body.out #mainScreen,body.out .sched-toggle{display:none}
+body.out #mainScreen{display:none}
+body.out .head-side{visibility:hidden}
 body:not(.out) #authScreen{display:none}
-.header{position:sticky;top:0;z-index:20;padding:16px 64px 12px;text-align:center;background:var(--bg);background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
-.header h1{font-size:20px;font-weight:700;letter-spacing:-.4px}
+.header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:12px 14px 10px;background:var(--bg);background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.head-mid{flex:1;min-width:0;text-align:center}
+.header h1{font-size:18px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sync-status{font-size:12px;color:var(--danger);margin-top:2px;font-weight:600;min-height:16px;visibility:hidden}
 .sync-status.show{visibility:visible}
-.sched-toggle{position:absolute;right:16px;top:12px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--surface2);color:var(--accent);cursor:pointer}
+.head-side{min-width:78px;display:flex;gap:6px}
+.head-side.r{justify-content:flex-end}
+.icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--surface2);color:var(--accent);cursor:pointer;flex-shrink:0}
+.set-title{padding:14px 20px 6px;font-size:13px;color:var(--muted);font-weight:600}
 .container{flex:1;max-width:800px;margin:0 auto;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
 .workout-card{background:var(--surface);border-radius:32px;padding:36px 26px 26px;text-align:center;width:100%;max-width:440px;border:1px solid var(--line);box-shadow:0 30px 60px -32px var(--glow)}
 .day-label{font-size:15px;color:var(--muted);font-weight:600;margin-bottom:6px}
@@ -79,22 +84,32 @@ body:not(.out) #authScreen{display:none}
 <body class="out">
 
 <div class="header">
-  <h1 id="title">Workouts</h1>
-  <div class="sync-status" id="syncStatus" onclick="if(lastErr)alert(lastErr)"></div>
-  <div class="sched-toggle" onclick="toggleModal('schedModal')">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+  <div class="head-side">
+    <div class="icon-btn" role="button" aria-label="Settings" onclick="openSettings()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+    </div>
+  </div>
+  <div class="head-mid">
+    <h1 id="title">Workouts</h1>
+    <div class="sync-status" id="syncStatus" onclick="if(lastErr)alert(lastErr)"></div>
+  </div>
+  <div class="head-side r">
+    <div class="icon-btn" role="button" aria-label="Library" onclick="toggleModal('manageModal')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+    </div>
+    <div class="icon-btn" role="button" aria-label="Weekly schedule" onclick="toggleModal('schedModal')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </div>
   </div>
 </div>
 
 <div id="authScreen" class="container">
   <div class="workout-card">
     <div class="day-label">Welcome</div>
-    <input type="text" id="authName" class="form-input" placeholder="Your name" style="display:none;width:100%">
     <input type="email" id="authEmail" class="form-input" placeholder="Email" autocomplete="email" style="width:100%">
     <input type="password" id="authPw" class="form-input" placeholder="Password" autocomplete="current-password" style="width:100%" onkeydown="if(event.key==='Enter')authSubmit()">
     <div class="auth-msg" id="authMsg"></div>
     <button class="big-button" id="authBtn" onclick="authSubmit()">Sign In</button>
-    <button class="link" id="authToggle" onclick="authMode()">New here? Create account</button>
   </div>
 </div>
 
@@ -110,9 +125,9 @@ body:not(.out) #authScreen{display:none}
       <option value="30-40">30–40 min</option>
       <option value="40-9999">40+ min</option>
     </select>
+    <select class="custom-select" id="channelOverride"><option value="">Any channel</option></select>
     <button class="big-button" onclick="getRandomVideo()">Start Session</button>
-    <button class="secondary-button" style="margin-bottom:15px" onclick="toggleModal('manageModal')">Open Library</button>
-    <div style="display:flex;gap:10px">
+        <div style="display:flex;gap:10px">
       <button class="secondary-button" style="flex:1;padding:12px;font-size:13px" onclick="logWorkout(this)">✓ Log Workout</button>
       <button class="secondary-button" style="flex:1;padding:12px;font-size:13px" onclick="openLog()">Workout Log</button>
     </div>
@@ -124,26 +139,30 @@ body:not(.out) #authScreen{display:none}
   <div class="modal-content" style="height:auto;max-height:90vh;overflow-y:auto">
     <div class="modal-header"><h2>Weekly Schedule</h2><button class="x" onclick="toggleModal('schedModal')">×</button></div>
     <div class="sched-list" id="schedDisplay"></div>
-    <div class="account">
-      <button class="secondary-button" onclick="openCats()">Edit Categories</button>
-      <label class="secondary-button">Import old library.json / log.json
-        <input type="file" accept=".json" multiple hidden onchange="importFiles(this)">
-      </label>
-      <button class="secondary-button" onclick="signOut()">Sign Out</button>
-    </div>
   </div>
 </div>
 
-<div class="modal" id="catModal">
-  <div class="modal-content" style="height:auto;max-height:90vh">
-    <div class="modal-header"><h2>Categories</h2><button class="x" onclick="toggleModal('catModal')">×</button></div>
+<div class="modal" id="settingsModal">
+  <div class="modal-content">
+    <div class="modal-header"><h2>Settings</h2><button class="x" onclick="toggleModal('settingsModal')">×</button></div>
     <div class="modal-body">
-      <div class="log-summary" id="catCount"></div>
+      <div class="set-title">Your name</div>
+      <div class="add-panel">
+        <input type="text" id="setName" class="form-input" maxlength="30" placeholder="Shown in the header" style="width:100%">
+        <button class="big-button" style="margin:0;padding:12px;font-size:15px" onclick="saveName(this)">Save Name</button>
+      </div>
+      <div class="set-title" id="catCount"></div>
       <div id="catList" style="padding:0 20px"></div>
       <div class="add-panel">
         <input type="text" id="newCatName" class="form-input" maxlength="30" placeholder="New category..." style="width:100%" onkeydown="if(event.key==='Enter')addCat()">
         <button class="big-button" style="margin:0;padding:12px;font-size:15px" onclick="addCat()">Add Category</button>
       </div>
+      <div class="set-title">Password</div>
+      <div class="add-panel">
+        <input type="password" id="setPw" class="form-input" placeholder="New password (6+ characters)" autocomplete="new-password" style="width:100%">
+        <button class="big-button" style="margin:0;padding:12px;font-size:15px" onclick="changePw(this)">Change Password</button>
+      </div>
+      <div class="account" style="padding-top:8px"><button class="secondary-button" onclick="signOut()">Sign Out</button></div>
     </div>
   </div>
 </div>
@@ -159,6 +178,7 @@ body:not(.out) #authScreen{display:none}
         </div>
         <input type="url" id="newUrl" class="form-input" placeholder="YouTube Link..." style="width:100%">
         <button class="big-button" style="margin:0;padding:12px;font-size:15px" onclick="addVideo()">Add Video</button>
+        <label class="link" style="display:block;text-align:center;margin-top:12px">Import old library.json or log.json<input type="file" accept=".json" multiple hidden onchange="importFiles(this)"></label>
       </div>
       <div class="filter-section">
         <input type="text" id="searchBox" class="search-box" placeholder="Search titles..." oninput="renderList()">
@@ -185,8 +205,8 @@ body:not(.out) #authScreen{display:none}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // ---- Paste your Supabase project values here (the anon key is safe to be public) ----
-const SB_URL = 'https://cebzlipntimdfgwlwsbp.supabase.co';
-const SB_KEY = 'sb_publishable_u2YDFAZ10C2cjBQaxaRiqw_k-8pgCBs';
+const SB_URL = 'https://YOUR-PROJECT.supabase.co';
+const SB_KEY = 'YOUR-ANON-KEY';
 
 const sb = supabase.createClient(SB_URL, SB_KEY);
 const $ = id => document.getElementById(id);
@@ -205,25 +225,14 @@ let uid = null, videos = [], logs = [], chans = [], offline = false;
 let currentTab = 'Full Body', durFilter = 'all', channelFilter = 'all';
 
 // ---------- Auth ----------
-let signup = false;
-function authMode() {
-  signup = !signup;
-  $('authName').style.display = signup ? '' : 'none';
-  $('authBtn').innerText = signup ? 'Create Account' : 'Sign In';
-  $('authToggle').innerText = signup ? 'Have an account? Sign in' : 'New here? Create account';
-  $('authMsg').innerText = '';
-}
 async function authSubmit() {
   const email = $('authEmail').value.trim(), password = $('authPw').value;
   if (!email || !password) return $('authMsg').innerText = 'Enter your email and password.';
   $('authMsg').innerText = '…';
-  const { data, error } = signup
-    ? await sb.auth.signUp({ email, password, options: { data: { name: $('authName').value.trim() } } })
-    : await sb.auth.signInWithPassword({ email, password });
-  if (error) return $('authMsg').innerText = error.message;
-  $('authMsg').innerText = signup && !data.session ? 'Check your email to confirm, then sign in.' : '';
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  $('authMsg').innerText = error ? error.message : '';
 }
-async function signOut() { toggleModal('schedModal'); await sb.auth.signOut(); }
+async function signOut() { toggleModal('settingsModal'); await sb.auth.signOut(); }
 
 sb.auth.onAuthStateChange((ev, s) => {
   if (s && s.user) {
@@ -236,8 +245,8 @@ sb.auth.onAuthStateChange((ev, s) => {
 });
 
 async function start(user) {
-  const name = user.user_metadata && user.user_metadata.name;
-  $('title').innerText = name ? `${name}'s Workouts` : 'My Workouts';
+  userName = (user.user_metadata && user.user_metadata.name) || '';
+  setTitle();
   document.body.classList.remove('out');
   offline = false;
   let st;
@@ -347,7 +356,14 @@ function renderAll() {
   $('videoCount').innerText = `${videos.length} sessions`;
   $('catTabs').innerHTML = CATEGORIES.map((c, i) => chip(esc(c), c === currentTab, `setTab(${i})`)).join('');
   renderChannelFilters();
+  fillChannelPicker();
   renderList();
+}
+function fillChannelPicker() {
+  const cat = $('workoutType').innerText, sel = $('channelOverride'), cur = sel.value;
+  const list = [...new Set(videos.filter(v => v.category === cat).map(v => v.channel || 'Unknown Channel'))].sort();
+  sel.innerHTML = '<option value="">Any channel</option>' + list.map(c => `<option>${esc(c)}</option>`).join('');
+  sel.value = list.includes(cur) ? cur : '';
 }
 
 function renderList() {
@@ -401,15 +417,16 @@ function playVideo(id) {
   window.open(v.url, '_blank');
 }
 function getRandomVideo() {
-  const cat = $('workoutType').innerText, t = $('timeOverride').value;
+  const cat = $('workoutType').innerText, t = $('timeOverride').value, ch = $('channelOverride').value;
   const [min, max] = t === 'any' ? [null, null] : t.split('-').map(Number);
   const possible = videos.filter(v => {
     if (v.category !== cat) return false;
+    if (ch && (v.channel || 'Unknown Channel') !== ch) return false;
     if (min === null) return true;
     const d = v.duration || 0;
     return d > 0 && d >= min && d < max;
   });
-  if (!possible.length) return alert('No sessions found for ' + cat + (min === null ? '' : ' in that time range'));
+  if (!possible.length) return alert('No sessions found for ' + cat + (min === null && !ch ? '' : ' with those filters'));
   possible.sort((a, b) => (a.lastPlayed || 0) - (b.lastPlayed || 0));
   playVideo(possible[0].id);
 }
@@ -421,6 +438,7 @@ function updateMain() {
   const today = new Date().getDay();
   $('dayLabel').innerText = DAYS[today];
   $('workoutType').innerText = $('categoryOverride').value || SCHEDULE[today];
+  fillChannelPicker();
 }
 function renderSchedule() {
   const today = new Date().getDay();
@@ -483,9 +501,25 @@ function fillCats() {
 }
 
 // ---------- Category editor ----------
-function openCats() { toggleModal('schedModal'); renderCats(); toggleModal('catModal'); }
+let userName = '';
+const setTitle = () => $('title').innerText = userName ? `${userName}'s Workouts` : 'My Workouts';
+const flash = (btn, t) => { const o = btn.innerText; btn.innerText = t; setTimeout(() => btn.innerText = o, 1500); };
+function openSettings() { $('setName').value = userName; renderCats(); toggleModal('settingsModal'); }
+async function saveName(btn) {
+  const n = $('setName').value.trim();
+  const { error } = await sb.auth.updateUser({ data: { name: n } });
+  if (error) return alert(error.message);
+  userName = n; setTitle(); flash(btn, 'Saved ✓');
+}
+async function changePw(btn) {
+  const p = $('setPw').value;
+  if (p.length < 6) return alert('Use at least 6 characters.');
+  const { error } = await sb.auth.updateUser({ password: p });
+  if (error) return alert(error.message);
+  $('setPw').value = ''; flash(btn, 'Password changed ✓');
+}
 function renderCats() {
-  $('catCount').innerText = `${CATEGORIES.length} / ${MAX_CATS} categories`;
+  $('catCount').innerText = `Categories (${CATEGORIES.length} of ${MAX_CATS})`;
   $('catList').innerHTML = CATEGORIES.map((c, i) => `
     <div style="display:flex;gap:8px;margin-bottom:10px">
       <input class="form-input" style="flex:1;margin:0" maxlength="30" value="${esc(c)}" onchange="renameCat(${i},this)">
